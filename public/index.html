@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Real-Time MERN Chat</title>
+    <style>
+        body { font-family: Arial; max-width: 500px; margin: auto; padding: 20px; background: #f4f4f4; }
+        #chat-box { height: 300px; overflow-y: auto; background: white; border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; }
+        input { width: 80%; padding: 10px; }
+        button { padding: 10px; cursor: pointer; background: #28a745; color: white; border: none; }
+    </style>
+</head>
+<body>
+    <h2>Chat Assignment</h2>
+    <div id="chat-box"></div>
+    <form id="chat-form">
+        <input id="msg" placeholder="Type message..." required />
+        <button type="submit">Send</button>
+    </form>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const chatBox = document.getElementById('chat-box');
+
+        socket.on('load history', (msgs) => {
+            msgs.forEach(m => addMessage(m.message));
+        });
+
+        document.getElementById('chat-form').onsubmit = (e) => {
+            e.preventDefault();
+            const input = document.getElementById('msg');
+            socket.emit('chat message', input.value);
+            input.value = '';
+        };
+
+        socket.on('chat message', (msg) => addMessage(msg));
+
+        function addMessage(msg) {
+            const div = document.createElement('div');
+            div.textContent = `> ${msg}`;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    </script>
+</body>
+</html>
